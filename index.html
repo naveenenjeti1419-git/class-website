@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Timetable</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f9f9f9; }
+        h1 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background: #0074D9; color: #fff; }
+        tr:nth-child(even) { background: #f2f2f2; }
+        .add-form { margin-top: 30px; display: flex; gap: 10px; justify-content: center; }
+        .add-form input, .add-form select { padding: 5px; }
+        .delete-btn { color: #fff; background: #FF4136; border: none; padding: 5px 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>My Timetable</h1>
+    <table id="timetable">
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>Time</th>
+                <th>Subject</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Timetable entries will appear here -->
+        </tbody>
+    </table>
+
+    <form class="add-form" id="addForm">
+        <select id="day" required>
+            <option value="">Day</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+        </select>
+        <input type="time" id="time" required>
+        <input type="text" id="subject" placeholder="Subject" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <script>
+        const timetable = document.getElementById('timetable').getElementsByTagName('tbody')[0];
+        const addForm = document.getElementById('addForm');
+        const dayInput = document.getElementById('day');
+        const timeInput = document.getElementById('time');
+        const subjectInput = document.getElementById('subject');
+
+        // Load timetable from localStorage
+        function loadTimetable() {
+            timetable.innerHTML = '';
+            const entries = JSON.parse(localStorage.getItem('timetable') || '[]');
+            entries.forEach((entry, idx) => {
+                const row = timetable.insertRow();
+                row.insertCell(0).textContent = entry.day;
+                row.insertCell(1).textContent = entry.time;
+                row.insertCell(2).textContent = entry.subject;
+                const actionCell = row.insertCell(3);
+                const delBtn = document.createElement('button');
+                delBtn.textContent = 'Delete';
+                delBtn.className = 'delete-btn';
+                delBtn.onclick = () => {
+                    entries.splice(idx, 1);
+                    localStorage.setItem('timetable', JSON.stringify(entries));
+                    loadTimetable();
+                };
+                actionCell.appendChild(delBtn);
+            });
+        }
+
+        addForm.onsubmit = function(e) {
+            e.preventDefault();
+            const entry = {
+                day: dayInput.value,
+                time: timeInput.value,
+                subject: subjectInput.value
+            };
+            const entries = JSON.parse(localStorage.getItem('timetable') || '[]');
+            entries.push(entry);
+            localStorage.setItem('timetable', JSON.stringify(entries));
+            loadTimetable();
+            addForm.reset();
+        };
+
+        loadTimetable();
+    </script>
+</body>
+</html>
